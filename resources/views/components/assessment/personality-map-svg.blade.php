@@ -65,8 +65,6 @@
         @foreach ($quadrants as $code => $quadrant)
             <text class="map-label tone-{{ strtolower($code) }}" x="{{ $quadrant['dx'] < 0 ? 12 : 328 }}"
                 y="{{ $quadrant['dy'] < 0 ? 20 : 327 }}" text-anchor="{{ $quadrant['dx'] < 0 ? 'start' : 'end' }}"
-                fill="{{ $colors[$code]['ink'] }}" font-size="12" font-weight="bold">
-                {{ $code }} · {{ $dimensions[$code]['name'] }}
-            </text>
+                fill="{{ $colors[$code]['ink'] }}" font-size="12" font-weight="bold">{{ $code }} · {{ $dimensions[$code]['name'] }}</text>
         @endforeach
     </svg>

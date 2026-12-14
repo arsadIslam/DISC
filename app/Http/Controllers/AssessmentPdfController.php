@@ -24,7 +24,7 @@ class AssessmentPdfController extends Controller
 
         if (! ($attempt['completed'] ?? false)) {
             return $request->expectsJson()
-                ? response()->json(['message' => 'Complete your assessment before downloading a report.'], 409)
+                ? response()->json(['message' => 'Complete your assessment before downloading a report.'], 409, ['Cache-Control' => 'private, no-store'])
                 : to_route($attempt === null ? 'assessment.instructions' : 'assessment.show', status: 303);
         }
 

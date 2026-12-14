@@ -15,7 +15,7 @@
             method="POST" data-report-download aria-label="Personality report download">
             @csrf
             <div class="flex flex-wrap items-end gap-4">
-                <div class="min-w-0 flex-1">
+                <div class="w-full min-w-0 sm:flex-1">
                     <label class="block font-semibold" for="report-display-name">Display name <span class="font-normal">(optional)</span></label>
                     <input id="report-display-name" name="display_name" type="text" autocomplete="off"
                         class="mt-2 min-h-12 w-full rounded-lg border border-purple-200 px-3"
