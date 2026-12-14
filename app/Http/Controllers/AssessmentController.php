@@ -39,7 +39,11 @@ class AssessmentController extends Controller
         $selection = $session->get('assessment_selection');
         $selectedAnswer = $attempt['answers'][$questionId] ?? null;
 
-        if (($selection['attempt'] ?? null) === $attempt['id'] && $selection['question'] === $questionId) {
+        if (is_array($selection)
+            && ($selection['attempt'] ?? null) === $attempt['id']
+            && ($selection['question'] ?? null) === $questionId
+            && is_string($selection['answer'] ?? null)
+            && isset($question['options'][$selection['answer']])) {
             $selectedAnswer = $selection['answer'];
         }
 
@@ -55,7 +59,7 @@ class AssessmentController extends Controller
                 'text' => $question['options'][$id]['text'],
             ], $attempt['orders'][$questionId]),
             'selectedAnswer' => $selectedAnswer,
-        ])->header('Cache-Control', 'private, no-store');
+        ]);
     }
 
     public function store(Request $request, ScoringService $scoring): RedirectResponse
@@ -173,7 +177,7 @@ class AssessmentController extends Controller
             'result' => $results->build($this->attempts->responses($attempt['answers'])),
             'dimensions' => config('assessment.dimensions'),
             'categories' => config('assessment-behaviors.categories'),
-        ])->header('Cache-Control', 'private, no-store');
+        ]);
     }
 
     public function review(Request $request): RedirectResponse

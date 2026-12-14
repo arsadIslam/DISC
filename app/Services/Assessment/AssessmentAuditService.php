@@ -9,14 +9,15 @@ use Throwable;
 
 class AssessmentAuditService
 {
-    public function __construct(private ResultBuilderService $builder) {}
+    public function __construct(private ResultBuilderService $builder, private BehaviorAnalysisService $behavior) {}
 
     public function simulate(int $samples, int $seed): array
     {
         $questions = config('assessment.questions');
         $library = config('assessment-advice');
         $rules = array_merge(...array_values($library['categories']));
-        $signalCounts = array_fill_keys(array_keys(config('assessment-behaviors.signals')), 0);
+        $behaviorSettings = config('assessment-behaviors');
+        $signalCounts = array_fill_keys(array_keys($behaviorSettings['signals']), 0);
         $optionIds = array_map(fn (array $question): array => array_keys($question['options']), $questions);
         $randomizer = new Randomizer(new Mt19937($seed));
         $digest = hash_init('sha256');
@@ -27,6 +28,7 @@ class AssessmentAuditService
         $growthSizes = array_fill(0, $library['growth_limit'] + 1, 0);
         $exceptions = [];
         $invalid = [];
+        $engineTime = 0;
         $started = hrtime(true);
 
         for ($sample = 1; $sample <= $samples; $sample++) {
@@ -49,7 +51,12 @@ class AssessmentAuditService
             }
 
             try {
-                $result = $this->builder->build($responses);
+                $engineStarted = hrtime(true);
+                try {
+                    $result = $this->builder->build($responses);
+                } finally {
+                    $engineTime += hrtime(true) - $engineStarted;
+                }
             } catch (Throwable $exception) {
                 $key = $exception::class.': '.$exception->getMessage();
                 $exceptions[$key] = ($exceptions[$key] ?? 0) + 1;
@@ -68,6 +75,13 @@ class AssessmentAuditService
             }
 
             try {
+                $actualSignals = $this->behavior->analyze($responses, $questions, $behaviorSettings)['signals'];
+                ksort($support);
+
+                if (array_map(fn (array $signal): array => $signal['support'], $actualSignals) !== $support) {
+                    throw new LogicException('Behavioral signal evidence differs from the selected option mappings.');
+                }
+
                 $this->verify($result, $counts, $answers, $rules, $eligible, $library);
                 hash_update($digest, json_encode([$responses, $result], JSON_THROW_ON_ERROR)."\n");
             } catch (Throwable $exception) {
@@ -123,6 +137,7 @@ class AssessmentAuditService
             'exceptions' => $exceptions,
             'invalid_results' => $invalid,
             'result_sha256' => hash_final($digest),
+            'result_engine_ms' => round($engineTime / 1e6, 2),
             'elapsed_ms' => round((hrtime(true) - $started) / 1e6, 2),
             'peak_memory_bytes' => memory_get_peak_usage(true),
         ];
@@ -166,6 +181,10 @@ class AssessmentAuditService
         $minimum = $rule['minimum_supporting_questions'];
         $allSignals = (1 << count($required)) - 1;
         $states = [[0, 0]];
+
+        if (array_diff_key($rule['required_context'] ?? [], $questions) !== []) {
+            return false;
+        }
 
         foreach ($questions as $questionId => $question) {
             $next = [];
@@ -242,11 +261,19 @@ class AssessmentAuditService
             $selected[] = $id;
         }
 
-        $exercises = array_column($result['growth_plan'], 'recommendation_id');
-
         if (count($selected) > $library['recommendation_limit']
-            || $exercises !== array_slice($selected, 0, $library['growth_limit'])) {
+            || array_column($result['growth_plan'], 'recommendation_id') !== array_slice($selected, 0, $library['growth_limit'])) {
             throw new LogicException('Invalid recommendation count or growth exercise selection.');
+        }
+
+        foreach ($result['growth_plan'] as $index => $exercise) {
+            $recommendation = $result['recommendations'][$index];
+
+            if ($exercise['title'] !== $recommendation['title'] || $exercise['what'] !== $recommendation['action']
+                || $exercise['why'] !== $recommendation['explanation'] || $exercise['practice'] !== $recommendation['exercise']
+                || $exercise['reflection'] !== $recommendation['reflection']) {
+                throw new LogicException('A growth exercise differs from its sourced recommendation.');
+            }
         }
     }
 }

@@ -127,6 +127,25 @@ class AdviceEngineServiceTest extends TestCase
         $this->assertNotSame($firstAdvice, $secondAdvice);
     }
 
+    public function test_overlapping_support_boundary_advice_is_only_shown_once(): void
+    {
+        $plan = $this->select($this->responses([5 => 'S', 13 => 'S']));
+        $ids = array_column($plan['recommendations'], 'id');
+
+        $this->assertContains('team_name_your_need', $ids);
+        $this->assertNotContains('team_timebox_support', $ids);
+    }
+
+    public function test_duplicate_first_step_advice_yields_to_the_stronger_match(): void
+    {
+        $both = $this->select($this->responses([4 => 'S', 5 => 'S', 8 => 'S']));
+        $one = $this->select($this->responses([4 => 'S', 5 => 'S']));
+
+        $this->assertContains('adapt_split_the_change', array_column($both['recommendations'], 'id'));
+        $this->assertNotContains('adapt_keep_one_anchor', array_column($both['recommendations'], 'id'));
+        $this->assertContains('adapt_keep_one_anchor', array_column($one['recommendations'], 'id'));
+    }
+
     private function select(array $responses): array
     {
         $behavior = require dirname(__DIR__, 3).'/config/assessment-behaviors.php';

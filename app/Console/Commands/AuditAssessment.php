@@ -36,13 +36,43 @@ class AuditAssessment extends Command
         if ($this->option('json')) {
             $this->output->writeln(json_encode($report, JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR));
         } else {
-            $this->table(['Metric', 'Value'], array_map(
-                fn (string $name, mixed $value): array => [$name, is_array($value) ? json_encode($value, JSON_THROW_ON_ERROR) : ($value ?? 'n/a')],
-                array_keys($report),
-                $report,
-            ));
+            $this->displayReport($report);
         }
 
         return $report['valid_results'] === $samples ? self::SUCCESS : self::FAILURE;
+    }
+
+    private function displayReport(array $report): void
+    {
+        foreach ($report as $name => $value) {
+            if (! is_array($value)) {
+                $this->line($name.' = '.($value ?? 'n/a'));
+            }
+        }
+
+        $rows = [];
+
+        foreach ($report['advice_selected_counts'] as $id => $count) {
+            $rows[] = [$id, $report['advice_eligible_counts'][$id], $count, $report['growth_rule_counts'][$id]];
+        }
+
+        $this->table(['Advice rule', 'Eligible', 'Shown', 'Growth'], $rows);
+        $this->table(['Behavior signal', 'Assessments'], array_map(
+            fn (string $id, int $count): array => [$id, $count],
+            array_keys($report['behavior_signal_counts']),
+            $report['behavior_signal_counts'],
+        ));
+
+        foreach ([
+            'classification_counts',
+            'recommendation_histogram',
+            'growth_histogram',
+            'advice_never_selected',
+            'advice_with_no_eligible_responses',
+            'exceptions',
+            'invalid_results',
+        ] as $name) {
+            $this->line($name.' = '.json_encode($report[$name], JSON_THROW_ON_ERROR));
+        }
     }
 }

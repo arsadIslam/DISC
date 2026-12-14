@@ -77,6 +77,16 @@ class BehaviorAnalysisServiceTest extends TestCase
         $this->assertStringNotContainsString('poor listener', $conflict[0]['text']);
     }
 
+    public function test_general_motivation_answers_do_not_imply_a_workplace_setting_or_ownership(): void
+    {
+        $social = $this->analyze([7 => 'I', 12 => 'I']);
+        $challenge = $this->analyze([5 => 'D', 7 => 'D']);
+
+        $this->assertSame('Across 2 questions, you selected answers involving valuing interaction and shared energy.', $social['observations'][0]['text']);
+        $work = array_values(array_filter($challenge['observations'], fn (array $observation): bool => $observation['category'] === 'work'));
+        $this->assertSame('Across 2 questions, you selected answers involving valuing challenging goals.', $work[0]['text']);
+    }
+
     private function analyze(array $selected): array
     {
         $questions = (require dirname(__DIR__, 3).'/config/assessment.php')['questions'];

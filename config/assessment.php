@@ -300,7 +300,7 @@ return [
         ],
         12 => [
             'prompt' => 'What frustrates you most?',
-            'context' => 'a frustrating work situation',
+            'context' => 'a frustrating situation',
             'options' => [
                 'opt_576c3521' => [
                     'text' => 'Slow progress and unnecessary delays.',

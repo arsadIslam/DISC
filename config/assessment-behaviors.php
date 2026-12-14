@@ -53,8 +53,8 @@ return [
         'structured_work_preference' => ['category' => 'work', 'pattern' => 'working with organized processes and clear requirements', 'strength' => 'A clear process can help people coordinate work and see what comes next.'],
         'stability_preference' => ['category' => 'work', 'pattern' => 'valuing predictable routines and stable conditions'],
         'quality_focus' => ['category' => 'work', 'pattern' => 'valuing accuracy and paying attention to work quality', 'strength' => 'Attention to details can help make a deliverable easier to use or hand off.'],
-        'social_work_preference' => ['category' => 'work', 'pattern' => 'working in an environment with frequent interaction and shared energy'],
-        'challenge_preference' => ['category' => 'work', 'pattern' => 'choosing challenging goals and opportunities to take ownership'],
+        'social_work_preference' => ['category' => 'work', 'pattern' => 'valuing interaction and shared energy'],
+        'challenge_preference' => ['category' => 'work', 'pattern' => 'valuing challenging goals'],
     ],
 
     'contrasts' => [
