@@ -19,6 +19,8 @@
             />
         </div>
 
+        <p class="question-status" role="status" data-question-status></p>
+
         <dialog class="confirm-dialog" data-confirm-dialog aria-labelledby="confirm-title" aria-describedby="confirm-description">
             <form method="dialog">
                 <h2 id="confirm-title">Submit your assessment?</h2>

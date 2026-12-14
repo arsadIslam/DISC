@@ -12,7 +12,7 @@
             <x-assessment.answer-option :letter="$letter" :text="$text" :selected="$selectedAnswer === $letter" />
         @endforeach
     </fieldset>
-    <p class="question-error" id="question-error" role="alert" @if (! $errors->any()) hidden @endif>{{ $errors->first() }}</p>
+    <p class="question-error" id="question-error" role="alert">{{ $errors->first() }}</p>
 
     @if ($position === $total)
         <noscript>
@@ -31,6 +31,4 @@
             {{ $position === $total ? 'Review & Submit' : 'Next' }} <span aria-hidden="true">→</span>
         </button>
     </div>
-
-    <p class="question-status" role="status" aria-live="polite" data-question-status></p>
 </form>

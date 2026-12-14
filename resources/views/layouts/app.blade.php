@@ -6,6 +6,7 @@
     <meta name="theme-color" content="#fbfafc">
     <meta name="description" content="Explore your personality tendencies with PersonaLab, a DISC-inspired self-reflection exercise.">
     <title>@yield('title', 'Discover your personality tendencies') · PersonaLab</title>
+    @fonts(['instrument-sans'])
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="flex min-h-dvh flex-col">
