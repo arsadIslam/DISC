@@ -2,6 +2,7 @@
 
 namespace App\Services\Assessment;
 
+use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Session\Session;
 use Illuminate\Support\Str;
 
@@ -57,6 +58,13 @@ class AssessmentSession
     public function clear(Session $session): void
     {
         $session->forget([self::KEY, 'assessment_selection', 'assessment_notice']);
+    }
+
+    public function completionDate(array $attempt): ?CarbonImmutable
+    {
+        $timestamp = $attempt['completed_at'] ?? null;
+
+        return is_int($timestamp) ? CarbonImmutable::createFromTimestamp($timestamp, config('app.timezone')) : null;
     }
 
     /**

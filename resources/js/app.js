@@ -8,6 +8,68 @@ if (document.querySelector('[data-assessment-results]')) {
     });
 }
 
+const reportForm = document.querySelector('[data-report-download]');
+
+if (reportForm) {
+    const button = reportForm.querySelector('button[type="submit"]');
+    const status = reportForm.querySelector('[data-report-status]');
+    const error = reportForm.querySelector('[data-report-error]');
+
+    reportForm.addEventListener('submit', async (event) => {
+        event.preventDefault();
+
+        if (button.disabled) {
+            return;
+        }
+
+        const data = new FormData(reportForm);
+        button.disabled = true;
+        error.hidden = true;
+        status.hidden = false;
+        status.textContent = 'Generating your PDF…';
+
+        try {
+            const response = await fetch(reportForm.action, {
+                method: 'POST',
+                body: data,
+                headers: { Accept: 'application/json' },
+                cache: 'no-store',
+            });
+
+            if (!response.ok) {
+                const details = await response.json().catch(() => ({}));
+                const message = {
+                    419: 'Your session expired. Reload the page to continue.',
+                    429: 'Too many download attempts. Please wait a minute and try again.',
+                }[response.status] ?? details.message;
+                throw new Error(message ?? 'We couldn’t generate the report. Please try again.');
+            }
+
+            if (response.headers.get('Content-Type') !== 'application/pdf') {
+                throw new Error('The report is unavailable. Reload the results page and try again.');
+            }
+
+            const disposition = response.headers.get('Content-Disposition') ?? '';
+            const name = disposition.match(/filename="(PersonaLab-Personality-Report-\d{4}-\d{2}-\d{2}\.pdf)"/)?.[1];
+            const url = URL.createObjectURL(await response.blob());
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = name ?? 'PersonaLab-Personality-Report.pdf';
+            document.body.append(link);
+            link.click();
+            link.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+            status.textContent = 'Your PDF download is ready.';
+        } catch (failure) {
+            status.hidden = true;
+            error.hidden = false;
+            error.textContent = failure.message || 'The download failed. Check your connection and try again.';
+        } finally {
+            button.disabled = false;
+        }
+    });
+}
+
 if (assessment) {
     const confirmation = assessment.querySelector('[data-confirm-dialog]');
     const status = assessment.querySelector('[data-question-status]');

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AssessmentController;
+use App\Http\Controllers\AssessmentPdfController;
 use Illuminate\Support\Facades\Route;
 use Illuminate\View\View;
 
@@ -18,3 +19,7 @@ Route::middleware('cache.headers:private;no_store')->group(function (): void {
 Route::post('/assessment', [AssessmentController::class, 'store'])->name('assessment.store')->block();
 Route::post('/assessment/review', [AssessmentController::class, 'review'])->name('assessment.review')->block();
 Route::post('/assessment/restart', [AssessmentController::class, 'restart'])->name('assessment.restart')->block();
+Route::post('/results/pdf', AssessmentPdfController::class)
+    ->middleware('throttle:assessment-pdf')
+    ->name('assessment.results.pdf')
+    ->block(30, 10);

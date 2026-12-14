@@ -11,6 +11,23 @@
             <p class="assessment-limitation">PersonaLab is an informal DISC-inspired self-reflection exercise. Your results describe patterns in the answers you selected and are not a clinical diagnosis, scientifically validated personality measurement or professional evaluation.</p>
         </header>
 
+        <form class="surface result-card results-overview" action="{{ route('assessment.results.pdf') }}"
+            method="POST" data-report-download aria-label="Personality report download">
+            @csrf
+            <div class="flex flex-wrap items-end gap-4">
+                <div class="min-w-0 flex-1">
+                    <label class="block font-semibold" for="report-display-name">Display name <span class="font-normal">(optional)</span></label>
+                    <input id="report-display-name" name="display_name" type="text" autocomplete="off"
+                        class="mt-2 min-h-12 w-full rounded-lg border border-purple-200 px-3"
+                        aria-describedby="report-name-hint">
+                </div>
+                <button class="button" type="submit">Download Personality Report <span aria-hidden="true">↓</span></button>
+            </div>
+            <p id="report-name-hint" class="results-caption">Up to 80 characters. Your name appears in the PDF.</p>
+            <p class="results-caption" data-report-status role="status" hidden></p>
+            <p class="question-error" data-report-error role="alert" @if (! $errors->pdf->any()) hidden @endif>{{ $errors->pdf->first() }}</p>
+        </form>
+
         <div class="results-overview grid items-start gap-5 lg:grid-cols-[1.15fr_1fr]">
             <section class="surface result-card" aria-labelledby="map-heading">
                 <h2 id="map-heading">Personality map</h2>

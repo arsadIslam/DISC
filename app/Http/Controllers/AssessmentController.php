@@ -141,6 +141,7 @@ class AssessmentController extends Controller
 
             $scoring->score($this->attempts->responses($attempt['answers']), $questions);
             $attempt['completed'] = true;
+            $attempt['completed_at'] = now()->getTimestamp();
             $this->attempts->save($session, $attempt);
 
             return to_route('assessment.completed', status: 303);
@@ -187,6 +188,7 @@ class AssessmentController extends Controller
 
         if ($attempt['completed'] ?? false) {
             $attempt['completed'] = false;
+            unset($attempt['completed_at']);
             $attempt['position'] = count(config('assessment.questions'));
             $this->attempts->save($session, $attempt);
         }
