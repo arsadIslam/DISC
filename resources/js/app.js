@@ -1,5 +1,13 @@
 const assessment = document.querySelector('[data-assessment]');
 
+if (document.querySelector('[data-assessment-results]')) {
+    window.addEventListener('pageshow', (event) => {
+        if (event.persisted) {
+            window.location.reload();
+        }
+    });
+}
+
 if (assessment) {
     const confirmation = assessment.querySelector('[data-confirm-dialog]');
     const status = assessment.querySelector('[data-question-status]');

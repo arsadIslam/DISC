@@ -1,15 +1,21 @@
-@props(['position', 'total', 'prompt', 'options', 'selectedAnswer' => null])
+@props(['attemptId', 'questionId', 'position', 'total', 'prompt', 'options', 'selectedAnswer' => null])
 
 <form {{ $attributes->class(['surface', 'question-card']) }} method="POST" action="{{ route('assessment.store') }}" data-question-form>
     @csrf
-    <input type="hidden" name="question" value="{{ $position }}">
+    <input type="hidden" name="attempt" value="{{ $attemptId }}">
+    <input type="hidden" name="question" value="{{ $questionId }}">
 
     <h1 id="question-title" tabindex="-1">{{ $prompt }}</h1>
     <p id="question-hint" class="question-hint">Choose the option that best describes you.</p>
 
     <fieldset class="answer-group" aria-labelledby="question-title" aria-describedby="question-hint question-error">
-        @foreach ($options as $letter => $text)
-            <x-assessment.answer-option :letter="$letter" :text="$text" :selected="$selectedAnswer === $letter" />
+        @foreach ($options as $option)
+            <x-assessment.answer-option
+                :letter="'ABCD'[$loop->index]"
+                :option-id="$option['id']"
+                :text="$option['text']"
+                :selected="$selectedAnswer === $option['id']"
+            />
         @endforeach
     </fieldset>
     <p class="question-error" id="question-error" role="alert">{{ $errors->first() }}</p>

@@ -8,9 +8,14 @@
         <a class="back-link" href="{{ route('assessment.instructions') }}"><span aria-hidden="true">←</span> Instructions</a>
 
         <div data-assessment-panel>
+            @if (session('assessment_notice'))
+                <p class="assessment-notice mb-4" role="status">{{ session('assessment_notice') }}</p>
+            @endif
             <x-assessment.progress-bar :position="$position" :total="$total" :answered="$answered" />
 
             <x-assessment.question-card
+                :attempt-id="$attemptId"
+                :question-id="$questionId"
                 :position="$position"
                 :total="$total"
                 :prompt="$prompt"

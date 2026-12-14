@@ -6,15 +6,13 @@ use Illuminate\View\View;
 
 Route::get('/', fn (): View => view('pages.home', [
     'dimensions' => config('assessment.dimensions'),
-]))->name('home');
+]))->name('home')->block();
 
-Route::get('/instructions', [AssessmentController::class, 'instructions'])->name('assessment.instructions');
+Route::get('/instructions', [AssessmentController::class, 'instructions'])->name('assessment.instructions')->block();
 Route::get('/assessment', [AssessmentController::class, 'show'])->name('assessment.show')->block();
 Route::post('/assessment', [AssessmentController::class, 'store'])->name('assessment.store')->block();
-Route::get('/assessment/completed', [AssessmentController::class, 'completed'])->name('assessment.completed');
+Route::get('/assessment/completed', [AssessmentController::class, 'completed'])->name('assessment.completed')->block();
+Route::post('/assessment/review', [AssessmentController::class, 'review'])->name('assessment.review')->block();
 Route::post('/assessment/restart', [AssessmentController::class, 'restart'])->name('assessment.restart')->block();
 
-Route::get('/results', fn (): View => view('pages.results', [
-    'profile' => config('demo-profile'),
-    'dimensions' => config('assessment.dimensions'),
-]))->name('results');
+Route::get('/results', [AssessmentController::class, 'results'])->name('results')->block();

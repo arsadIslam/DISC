@@ -1,81 +1,108 @@
 @extends('layouts.app')
 
-@section('title', 'Demo results')
+@section('title', 'Your results')
 
 @section('content')
-    <div class="site-container results-container">
+    <div class="site-container results-container" data-assessment-results>
         <header class="results-intro">
-            <p class="eyebrow"><span class="status-dot" aria-hidden="true"></span> Demo profile</p>
-            <h1>{{ $profile['title'] }}</h1>
-            <p class="flow-description">{{ $profile['description'] }}</p>
-            <p class="demo-note">All scores and insights on this page are illustrative. Personalized scoring is in development.</p>
+            <p class="eyebrow"><span class="status-dot" aria-hidden="true"></span> Assessment complete · {{ $result['total_questions'] }} of {{ $result['total_questions'] }} answered</p>
+            <h1>{{ $result['profile']['title'] }}</h1>
+            <p class="flow-description">{{ $result['profile']['overview'] }}</p>
+            <p class="assessment-limitation">PersonaLab is an informal DISC-inspired self-reflection exercise. Your results describe patterns in the answers you selected and are not a clinical diagnosis, scientifically validated personality measurement or professional evaluation.</p>
         </header>
 
-        <div class="results-overview grid gap-5 lg:grid-cols-[1.45fr_1fr]">
-            <section class="surface result-card" aria-labelledby="scores-title">
-                <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                    <h2 id="scores-title">Dimension scores</h2>
-                    <p class="score-range">Illustrative scale, 0–100</p>
-                </div>
-                <ul class="scores-list">
-                    @foreach ($dimensions as $code => $dimension)
-                        <li class="score-row tone-{{ strtolower($code) }}">
-                            <span class="dimension-letter" aria-hidden="true">{{ $code }}</span>
-                            <div class="score-detail">
-                                <div class="score-label">
-                                    <span id="score-label-{{ $code }}">{{ $dimension['name'] }}</span>
-                                    <span aria-hidden="true">{{ $profile['scores'][$code] }}</span>
-                                </div>
-                                <meter min="0" max="100" value="{{ $profile['scores'][$code] }}" aria-labelledby="score-label-{{ $code }}">
-                                    {{ $profile['scores'][$code] }} of 100
-                                </meter>
-                            </div>
-                        </li>
-                    @endforeach
-                </ul>
+        <div class="results-overview grid items-start gap-5 lg:grid-cols-[1.15fr_1fr]">
+            <section class="surface result-card" aria-labelledby="map-heading">
+                <h2 id="map-heading">Personality map</h2>
+                <x-assessment.personality-map :scores="$result['scores']" :dimensions="$dimensions" />
             </section>
 
-            <section class="surface result-card" aria-labelledby="dimensions-summary-title">
-                <h2 id="dimensions-summary-title">Standout dimensions</h2>
-                <dl class="standout-list">
-                    @foreach (['dominant' => 'Dominant dimension', 'secondary' => 'Secondary dimension'] as $key => $label)
-                        @php($code = $profile[$key])
-                        <div class="standout tone-{{ strtolower($code) }}">
-                            <span class="dimension-letter" aria-hidden="true">{{ $code }}</span>
-                            <div>
-                                <dt>{{ $label }}</dt>
-                                <dd>{{ $dimensions[$code]['name'] }}</dd>
-                            </div>
-                        </div>
-                    @endforeach
-                </dl>
-            </section>
-        </div>
-
-        <div class="grid gap-5 sm:grid-cols-2">
-            @foreach ($profile['insights'] as $heading => $points)
-                <section class="surface result-card">
-                    <h2>{{ $heading }}</h2>
-                    <ul class="insight-list">
-                        @foreach ($points as $point)
-                            <li>{{ $point }}</li>
+            <div class="grid gap-5">
+                <section class="surface result-card" aria-labelledby="scores-title">
+                    <h2 id="scores-title">Dimension scores and chart legend</h2>
+                    <ul class="scores-list">
+                        @foreach ($dimensions as $code => $dimension)
+                            <x-assessment.score-bar :code="$code" :name="$dimension['name']" :score="$result['scores'][$code]" :total="$result['total_questions']" />
                         @endforeach
                     </ul>
                 </section>
-            @endforeach
+
+                <x-assessment.profile-summary :profile="$result['profile']" :dimensions="$dimensions" />
+            </div>
         </div>
 
-        <section class="surface result-card growth-card">
-            <h2>Practical growth suggestions</h2>
-            <ul class="insight-list">
-                @foreach ($profile['suggestions'] as $suggestion)
-                    <li>{{ $suggestion }}</li>
+        @php($observations = collect($result['behavioral_observations'])->groupBy('category'))
+
+        <div class="result-section grid items-start gap-5 md:grid-cols-[1fr_1.35fr]">
+            <div class="grid gap-5">
+                <section class="surface result-card" aria-labelledby="strengths-title">
+                    <h2 id="strengths-title">Potential strengths</h2>
+                    @if ($result['strengths'] !== [])
+                        <ul class="behavioral-list">
+                            @foreach ($result['strengths'] as $strength)
+                                <x-assessment.behavioral-observation :observation="$strength" />
+                            @endforeach
+                        </ul>
+                    @else
+                        <p class="results-caption">A strength is highlighted here when it is supported by answers to multiple questions.</p>
+                    @endif
+                </section>
+                @foreach (['communication' => 'Communication preferences', 'work' => 'Workplace preferences'] as $category => $title)
+                    <section class="surface result-card" aria-labelledby="{{ $category }}-title">
+                        <h2 id="{{ $category }}-title">{{ $title }}</h2>
+                        <ul class="behavioral-list">
+                            @foreach ($observations->get($category, []) as $observation)
+                                <x-assessment.behavioral-observation :observation="$observation" />
+                            @endforeach
+                        </ul>
+                    </section>
                 @endforeach
-            </ul>
+            </div>
+
+            <section class="surface result-card" aria-labelledby="situations-title">
+                <h2 id="situations-title">Situational observations</h2>
+                @foreach ($categories as $category => $label)
+                    @continue(in_array($category, ['communication', 'work'], true) || ! $observations->has($category))
+                    <div class="situation-group">
+                        <h3>{{ $label }}</h3>
+                        <ul class="behavioral-list">
+                            @foreach ($observations->get($category) as $observation)
+                                <x-assessment.behavioral-observation :observation="$observation" />
+                            @endforeach
+                        </ul>
+                    </div>
+                @endforeach
+            </section>
+        </div>
+
+        <section class="result-section" aria-labelledby="advice-title">
+            <h2 class="result-section-title" id="advice-title">Personalized recommendations</h2>
+            @if ($result['recommendations'] !== [])
+                <div class="grid gap-5 md:grid-cols-2">
+                    @foreach ($result['recommendations'] as $advice)
+                        <x-assessment.advice-card :advice="$advice" :category="$categories[$advice['category']]" />
+                    @endforeach
+                </div>
+            @else
+                <div class="surface result-card">
+                    <p class="results-caption">There is too little repeated evidence for a personalized recommendation.</p>
+                    <h3 class="mt-3">General reflection</h3>
+                    <p class="results-caption">Pick one answer that surprised you. Think of a recent situation where it fit and one where you chose a different approach.</p>
+                </div>
+            @endif
         </section>
 
-        <a class="button button-secondary" href="{{ route('assessment.instructions') }}">
-            Take the Assessment <span aria-hidden="true">→</span>
-        </a>
+        <x-assessment.growth-plan :exercises="$result['growth_plan']" />
+
+        <div class="result-actions">
+            <form method="POST" action="{{ route('assessment.review') }}">
+                @csrf
+                <button class="button button-secondary" type="submit">Review answers</button>
+            </form>
+            <form method="POST" action="{{ route('assessment.restart') }}">
+                @csrf
+                <button class="button" type="submit">Restart assessment <span aria-hidden="true">→</span></button>
+            </form>
+        </div>
     </div>
 @endsection

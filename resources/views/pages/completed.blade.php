@@ -7,12 +7,11 @@
         <div class="surface completion-card">
             <div class="completion-icon" aria-hidden="true"><span class="fact-symbol fact-check"></span></div>
             <h1 id="completed-title">Your assessment is complete!</h1>
-            <p class="flow-description">Your responses are ready for analysis.</p>
+            <p class="flow-description">See how your answers were distributed and explore the patterns in your choices.</p>
 
             <a class="button" href="{{ route('results') }}">
                 View My Personality Results <span aria-hidden="true">→</span>
             </a>
-            <p class="completion-note">A demo profile is available while personalized scoring is in development.</p>
         </div>
     </section>
 @endsection

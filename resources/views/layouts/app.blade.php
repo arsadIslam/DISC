@@ -17,7 +17,7 @@
             <x-brand />
             <nav class="site-nav" aria-label="Main navigation">
                 <a href="{{ route('home') }}#dimensions">The Dimensions</a>
-                <a href="{{ route('results') }}" @if (request()->routeIs('results')) aria-current="page" @endif>Demo Results</a>
+                <a href="{{ route('results') }}" @if (request()->routeIs('results')) aria-current="page" @endif>My Results</a>
                 @unless (request()->routeIs('assessment.*'))
                     <a class="button button-small nav-cta" href="{{ route('assessment.instructions') }}">
                         Start Assessment <span aria-hidden="true">↗</span>
